@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Per-call context handed to a generated Twirp service method when code
@@ -53,6 +55,9 @@ import java.util.TreeMap;
  * deliberately free of any Dropwizard coupling.
  */
 public final class TwirpContext {
+
+    private static final Pattern OUTBOUND_HEADER_NAME =
+            Pattern.compile("[ \\t]*([^\\x00-\\x20\\x7F]+)[ \\t]*");
 
     private static final Set<String> TRANSPORT_CONTROLLED_HEADERS = Set.of(
             "accept",
@@ -228,27 +233,12 @@ public final class TwirpContext {
             if (name == null || name.isBlank()) {
                 throw new IllegalArgumentException("outbound header names must not be blank");
             }
-            for (int i = 0; i < name.length(); i++) {
-                char c = name.charAt(i);
-                if (c == '\r' || c == '\n') {
-                    throw new IllegalArgumentException(
-                            "outbound header names must not contain CR or LF");
-                }
-                if ((c < ' ' && c != '\t') || c == 0x7F) {
-                    throw new IllegalArgumentException(
-                            "outbound header names must not contain control characters");
-                }
+            Matcher matcher = OUTBOUND_HEADER_NAME.matcher(name);
+            if (!matcher.matches()) {
+                throw new IllegalArgumentException(
+                        "outbound header names must not contain control characters or whitespace");
             }
-            String trimmed = name.trim();
-            if (trimmed.isEmpty()) {
-                throw new IllegalArgumentException("outbound header names must not be blank");
-            }
-            for (int i = 0; i < trimmed.length(); i++) {
-                if (trimmed.charAt(i) <= ' ') {
-                    throw new IllegalArgumentException(
-                            "outbound header names must not contain whitespace: " + trimmed);
-                }
-            }
+            String trimmed = matcher.group(1);
             String normalized = trimmed.toLowerCase(java.util.Locale.ROOT);
             if (TRANSPORT_CONTROLLED_HEADERS.contains(normalized)) {
                 throw new IllegalArgumentException(
@@ -281,7 +271,7 @@ public final class TwirpContext {
     }
 
     private static boolean containsLineBreak(String value) {
-        return value.indexOf('\r') >= 0 || value.indexOf('\n') >= 0;
+        return value.contains("\r") || value.contains("\n");
     }
 
     private static void copyRequestHeaders(Map<String, List<String>> target, HttpHeaders headers) {
