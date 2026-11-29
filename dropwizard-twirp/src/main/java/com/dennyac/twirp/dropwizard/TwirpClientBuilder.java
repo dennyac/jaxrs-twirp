@@ -15,7 +15,6 @@ import io.dropwizard.client.JerseyClientConfiguration;
 import io.dropwizard.core.setup.Environment;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.WebTarget;
-import jakarta.ws.rs.core.Configuration;
 import jakarta.ws.rs.core.MediaType;
 
 import java.util.Objects;
@@ -228,30 +227,24 @@ public final class TwirpClientBuilder<T> {
     public T build() {
         Objects.requireNonNull(baseUri, "baseUri must be set before build()");
         validateContentType(contentType);
-        JsonFormat.Printer printer = null;
-        JsonFormat.Parser parser = null;
-        if (jsonPrinter != null || jsonParser != null || typeRegistry != null) {
-            printer = jsonPrinter != null ? jsonPrinter : TwirpJson.defaultPrinter();
-            parser = jsonParser != null ? jsonParser : TwirpJson.defaultParser();
-            if (typeRegistry != null) {
-                printer = printer.usingTypeRegistry(typeRegistry);
-                parser = parser.usingTypeRegistry(typeRegistry);
-            }
-            if (client != null) {
-                Configuration clientConfig = client.getConfiguration();
-                if (clientConfig.isRegistered(ProtobufJsonMessageBodyReader.class)
-                        || clientConfig.isRegistered(ProtobufJsonMessageBodyWriter.class)) {
-                    throw new IllegalStateException(
-                            "Cannot apply custom JSON configuration to a Client that already has "
-                                    + "Twirp JSON providers registered; pass a Client without Twirp JSON "
-                                    + "providers or configure them on the Client directly");
-                }
-            }
+        if (jsonPrinter == null && jsonParser == null && typeRegistry == null) {
+            return factory.create(resolveClient().target(baseUri), contentType);
+        }
+        JsonFormat.Printer printer = Objects.requireNonNullElseGet(jsonPrinter, TwirpJson::defaultPrinter);
+        JsonFormat.Parser parser = Objects.requireNonNullElseGet(jsonParser, TwirpJson::defaultParser);
+        if (typeRegistry != null) {
+            printer = printer.usingTypeRegistry(typeRegistry);
+            parser = parser.usingTypeRegistry(typeRegistry);
+        }
+        if (client != null && (client.getConfiguration().isRegistered(ProtobufJsonMessageBodyReader.class)
+                || client.getConfiguration().isRegistered(ProtobufJsonMessageBodyWriter.class))) {
+            throw new IllegalStateException(
+                    "Cannot apply custom JSON configuration to a Client that already has "
+                            + "Twirp JSON providers registered; pass a Client without Twirp JSON "
+                            + "providers or configure them on the Client directly");
         }
         WebTarget root = resolveClient().target(baseUri);
-        if (printer != null) {
-            TwirpClients.registerProviders(root, printer, parser);
-        }
+        TwirpClients.registerProviders(root, printer, parser);
         return factory.create(root, contentType);
     }
 
@@ -286,9 +279,7 @@ public final class TwirpClientBuilder<T> {
      * embedded in metrics, thread names, or User-Agent headers.
      */
     private String resolveClientName() {
-        if (clientName != null) {
-            return clientName;
-        }
-        return "twirp-client-" + DEFAULT_NAME_SEQUENCE.incrementAndGet();
+        return Objects.requireNonNullElseGet(
+                clientName, () -> "twirp-client-" + DEFAULT_NAME_SEQUENCE.incrementAndGet());
     }
 }
