@@ -79,21 +79,34 @@ class PluginTest {
         String client = files.get("com/twitch/twirp/example/haberdasher/HaberdasherClient.java");
         assertThat(client)
                 .contains("package com.twitch.twirp.example.haberdasher;")
+                .contains("import jakarta.ws.rs.core.MediaType;")
                 .contains("public final class HaberdasherClient implements Haberdasher {")
                 .contains("private final WebTarget target;")
                 .contains("private final String contentType;")
                 .contains("public HaberdasherClient(WebTarget baseTarget) {")
                 .contains("this(baseTarget, TwirpMediaTypes.APPLICATION_PROTOBUF);")
-                .contains("public HaberdasherClient(WebTarget baseTarget, String contentType) {")
-                .contains("TwirpClients.registerProviders(baseTarget);")
-                .contains("this.target = baseTarget.path(\"/twirp/twitch.twirp.example.Haberdasher\");")
+                .contains("@throws java.lang.IllegalArgumentException")
+                .containsSubsequence(
+                        "public HaberdasherClient(WebTarget baseTarget, String contentType) {",
+                        "Objects.requireNonNull(contentType, \"contentType\");",
+                        "MediaType parsedContentType = MediaType.valueOf(contentType);",
+                        "if (parsedContentType.isWildcardType()"
+                                + " || parsedContentType.isWildcardSubtype()"
+                                + " || (!TwirpMediaTypes.APPLICATION_PROTOBUF_TYPE.isCompatible(parsedContentType)"
+                                + " && !TwirpMediaTypes.APPLICATION_JSON_TYPE.isCompatible(parsedContentType))) {",
+                        "throw new java.lang.IllegalArgumentException("
+                                + "\"Unsupported Twirp content type: \" + contentType);",
+                        "TwirpClients.registerProviders(baseTarget);",
+                        "this.target = baseTarget.path(\"/twirp/twitch.twirp.example.Haberdasher\");")
                 .contains("@Override")
-                .contains("public Hat makeHat(Size request) throws TwirpException {")
-                .contains("return TwirpClients.invoke(")
-                .contains("target.path(\"/MakeHat\").request(contentType),")
-                .doesNotContain(".accept(")
-                .contains("Entity.entity(request, contentType),")
-                .contains("Hat.class);");
+                .containsSubsequence(
+                        "public Hat makeHat(Size request) throws TwirpException {",
+                        "Objects.requireNonNull(request, \"request\");",
+                        "return TwirpClients.invoke(",
+                        "target.path(\"/MakeHat\").request(contentType),",
+                        "Entity.entity(request, contentType),",
+                        "Hat.class);")
+                .doesNotContain(".accept(");
 
         // The managed-client builder is opt-in (clientBuilder option); it must
         // NOT appear by default so the generated client stays dependency-light.
@@ -122,8 +135,8 @@ class PluginTest {
                 .contains("Environment environment")
                 .contains("JerseyClientConfiguration configuration")
                 .contains("return TwirpClientBuilder.forService(HaberdasherClient::new)")
-                .contains(".using(environment, configuration)")
-                .contains(".clientName(\"HaberdasherClient\");");
+                .contains(".using(environment, configuration);")
+                .doesNotContain(".clientName(");
     }
 
     @Test
@@ -154,9 +167,11 @@ class PluginTest {
         String client = files.get("com/twitch/twirp/example/haberdasher/HaberdasherClient.java");
         assertThat(client)
                 .contains("import com.dennyac.twirp.TwirpContext;")
-                .contains("public Hat makeHat(Size request, TwirpContext context) throws TwirpException {")
-                .contains("TwirpClients.applyHeaders("
-                        + "target.path(\"/MakeHat\").request(contentType), context)")
+                .containsSubsequence(
+                        "public Hat makeHat(Size request, TwirpContext context) throws TwirpException {",
+                        "Objects.requireNonNull(request, \"request\");",
+                        "TwirpClients.applyHeaders("
+                                + "target.path(\"/MakeHat\").request(contentType), context)")
                 .doesNotContain(".accept(");
     }
 
