@@ -9,11 +9,13 @@ import jakarta.ws.rs.core.SecurityContext;
 import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Per-call context handed to a generated Twirp service method when code
@@ -53,6 +55,9 @@ import java.util.TreeMap;
  * deliberately free of any Dropwizard coupling.
  */
 public final class TwirpContext {
+
+    private static final Pattern OUTBOUND_HEADER_NAME =
+            Pattern.compile("[ \\t]*([^\\x00-\\x20\\x7F]+)[ \\t]*");
 
     private static final Set<String> TRANSPORT_CONTROLLED_HEADERS = Set.of(
             "accept",
@@ -228,19 +233,39 @@ public final class TwirpContext {
             if (name == null || name.isBlank()) {
                 throw new IllegalArgumentException("outbound header names must not be blank");
             }
-            String normalized = name.toLowerCase(java.util.Locale.ROOT);
+            Matcher matcher = OUTBOUND_HEADER_NAME.matcher(name);
+            if (!matcher.matches()) {
+                throw new IllegalArgumentException(
+                        "outbound header names must not contain control characters or whitespace");
+            }
+            String trimmed = matcher.group(1);
+            String normalized = trimmed.toLowerCase(Locale.ROOT);
             if (TRANSPORT_CONTROLLED_HEADERS.contains(normalized)) {
                 throw new IllegalArgumentException(
-                        "outbound header is controlled by the HTTP transport: " + name);
+                        "outbound header is controlled by the HTTP transport: " + trimmed);
             }
-            List<String> values = entry.getValue();
-            if (values == null || values.stream().anyMatch(Objects::isNull)) {
+            if (snapshot.containsKey(trimmed)) {
                 throw new IllegalArgumentException(
-                        "outbound header values must not be null: " + name);
+                        "duplicate outbound header name: " + trimmed);
             }
-            snapshot.put(name, List.copyOf(values));
+            List<String> values;
+            try {
+                values = List.copyOf(entry.getValue());
+            } catch (NullPointerException e) {
+                throw new IllegalArgumentException(
+                        "outbound header values must not be null: " + trimmed);
+            }
+            if (values.stream().anyMatch(TwirpContext::containsLineBreak)) {
+                throw new IllegalArgumentException(
+                        "outbound header values must not contain CR or LF: " + trimmed);
+            }
+            snapshot.put(trimmed, values);
         }
         return snapshot;
+    }
+
+    private static boolean containsLineBreak(String value) {
+        return value.contains("\r") || value.contains("\n");
     }
 
     private static void copyRequestHeaders(Map<String, List<String>> target, HttpHeaders headers) {
