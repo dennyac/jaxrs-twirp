@@ -85,24 +85,28 @@ class PluginTest {
                 .contains("private final String contentType;")
                 .contains("public HaberdasherClient(WebTarget baseTarget) {")
                 .contains("this(baseTarget, TwirpMediaTypes.APPLICATION_PROTOBUF);")
-                .contains("public HaberdasherClient(WebTarget baseTarget, String contentType) {")
-                .contains("MediaType parsedContentType = MediaType.valueOf(contentType);")
-                .contains("if (parsedContentType.isWildcardType()"
-                        + " || parsedContentType.isWildcardSubtype()"
-                        + " || (!TwirpMediaTypes.APPLICATION_PROTOBUF_TYPE.isCompatible(parsedContentType)"
-                        + " && !TwirpMediaTypes.APPLICATION_JSON_TYPE.isCompatible(parsedContentType))) {")
-                .contains("throw new java.lang.IllegalArgumentException("
-                        + "\"Unsupported Twirp content type: \" + contentType);")
-                .contains("TwirpClients.registerProviders(baseTarget);")
-                .contains("this.target = baseTarget.path(\"/twirp/twitch.twirp.example.Haberdasher\");")
+                .contains("@throws java.lang.IllegalArgumentException")
+                .containsSubsequence(
+                        "public HaberdasherClient(WebTarget baseTarget, String contentType) {",
+                        "Objects.requireNonNull(contentType, \"contentType\");",
+                        "MediaType parsedContentType = MediaType.valueOf(contentType);",
+                        "if (parsedContentType.isWildcardType()"
+                                + " || parsedContentType.isWildcardSubtype()"
+                                + " || (!TwirpMediaTypes.APPLICATION_PROTOBUF_TYPE.isCompatible(parsedContentType)"
+                                + " && !TwirpMediaTypes.APPLICATION_JSON_TYPE.isCompatible(parsedContentType))) {",
+                        "throw new java.lang.IllegalArgumentException("
+                                + "\"Unsupported Twirp content type: \" + contentType);",
+                        "TwirpClients.registerProviders(baseTarget);",
+                        "this.target = baseTarget.path(\"/twirp/twitch.twirp.example.Haberdasher\");")
                 .contains("@Override")
-                .contains("public Hat makeHat(Size request) throws TwirpException {")
-                .contains("Objects.requireNonNull(request, \"request\");")
-                .contains("return TwirpClients.invoke(")
-                .contains("target.path(\"/MakeHat\").request(contentType),")
-                .doesNotContain(".accept(")
-                .contains("Entity.entity(request, contentType),")
-                .contains("Hat.class);");
+                .containsSubsequence(
+                        "public Hat makeHat(Size request) throws TwirpException {",
+                        "Objects.requireNonNull(request, \"request\");",
+                        "return TwirpClients.invoke(",
+                        "target.path(\"/MakeHat\").request(contentType),",
+                        "Entity.entity(request, contentType),",
+                        "Hat.class);")
+                .doesNotContain(".accept(");
 
         // The managed-client builder is opt-in (clientBuilder option); it must
         // NOT appear by default so the generated client stays dependency-light.
@@ -133,54 +137,6 @@ class PluginTest {
                 .contains("return TwirpClientBuilder.forService(HaberdasherClient::new)")
                 .contains(".using(environment, configuration);")
                 .doesNotContain(".clientName(");
-    }
-
-    @Test
-    void clientValidatesContentTypeBeforeRegisteringProviders() {
-        CodeGeneratorRequest req = CodeGeneratorRequest.newBuilder()
-                .addFileToGenerate("haberdasher.proto")
-                .addProtoFile(haberdasherFile(true))
-                .build();
-
-        String client = new Plugin().generate(req).getFileList().stream()
-                .filter(f -> f.getName().endsWith("HaberdasherClient.java"))
-                .findFirst().orElseThrow().getContent();
-
-        String parseMediaType = "MediaType parsedContentType = MediaType.valueOf(contentType);";
-        String contentTypeCheck = "if (parsedContentType.isWildcardType()"
-                + " || parsedContentType.isWildcardSubtype()"
-                + " || (!TwirpMediaTypes.APPLICATION_PROTOBUF_TYPE.isCompatible(parsedContentType)"
-                + " && !TwirpMediaTypes.APPLICATION_JSON_TYPE.isCompatible(parsedContentType))) {";
-        String throwStatement = "throw new java.lang.IllegalArgumentException("
-                + "\"Unsupported Twirp content type: \" + contentType);";
-        String registerProviders = "TwirpClients.registerProviders(baseTarget);";
-
-        assertThat(client)
-                .contains("import jakarta.ws.rs.core.MediaType;")
-                .contains("@throws java.lang.IllegalArgumentException")
-                .containsSubsequence(
-                        "Objects.requireNonNull(contentType, \"contentType\");",
-                        parseMediaType,
-                        contentTypeCheck,
-                        throwStatement,
-                        registerProviders);
-    }
-
-    @Test
-    void clientRejectsNullRequestBeforeInvoking() {
-        CodeGeneratorRequest req = CodeGeneratorRequest.newBuilder()
-                .addFileToGenerate("haberdasher.proto")
-                .addProtoFile(haberdasherFile(true))
-                .build();
-
-        String client = new Plugin().generate(req).getFileList().stream()
-                .filter(f -> f.getName().endsWith("HaberdasherClient.java"))
-                .findFirst().orElseThrow().getContent();
-
-        assertThat(client).containsSubsequence(
-                "public Hat makeHat(Size request) throws TwirpException {",
-                "Objects.requireNonNull(request, \"request\");",
-                "return TwirpClients.invoke(");
     }
 
     @Test
