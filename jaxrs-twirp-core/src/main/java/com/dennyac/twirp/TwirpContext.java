@@ -7,9 +7,9 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.SecurityContext;
 
 import java.security.Principal;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -239,7 +239,7 @@ public final class TwirpContext {
                         "outbound header names must not contain control characters or whitespace");
             }
             String trimmed = matcher.group(1);
-            String normalized = trimmed.toLowerCase(java.util.Locale.ROOT);
+            String normalized = trimmed.toLowerCase(Locale.ROOT);
             if (TRANSPORT_CONTROLLED_HEADERS.contains(normalized)) {
                 throw new IllegalArgumentException(
                         "outbound header is controlled by the HTTP transport: " + trimmed);
@@ -248,24 +248,18 @@ public final class TwirpContext {
                 throw new IllegalArgumentException(
                         "duplicate outbound header name: " + trimmed);
             }
-            List<String> rawValues = entry.getValue();
-            if (rawValues == null) {
+            List<String> values;
+            try {
+                values = List.copyOf(entry.getValue());
+            } catch (NullPointerException e) {
                 throw new IllegalArgumentException(
                         "outbound header values must not be null: " + trimmed);
             }
-            List<String> copiedValues = new ArrayList<>(rawValues.size());
-            for (String value : rawValues) {
-                if (value == null) {
-                    throw new IllegalArgumentException(
-                            "outbound header values must not be null: " + trimmed);
-                }
-                if (containsLineBreak(value)) {
-                    throw new IllegalArgumentException(
-                            "outbound header values must not contain CR or LF: " + trimmed);
-                }
-                copiedValues.add(value);
+            if (values.stream().anyMatch(TwirpContext::containsLineBreak)) {
+                throw new IllegalArgumentException(
+                        "outbound header values must not contain CR or LF: " + trimmed);
             }
-            snapshot.put(trimmed, Collections.unmodifiableList(copiedValues));
+            snapshot.put(trimmed, values);
         }
         return snapshot;
     }

@@ -10,6 +10,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * JSON-serializable shape of a Twirp error response body:
@@ -33,7 +34,7 @@ public final class TwirpError {
             @JsonProperty("msg")  String msg,
             @JsonProperty("meta") Map<String, String> meta) {
         this.code = code;
-        this.msg = msg == null ? "" : msg;
+        this.msg = Objects.requireNonNullElse(msg, "");
         this.meta = meta == null
                 ? Collections.emptyMap()
                 : Collections.unmodifiableMap(new LinkedHashMap<>(meta));

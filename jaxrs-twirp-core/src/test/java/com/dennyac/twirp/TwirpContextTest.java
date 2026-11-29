@@ -189,6 +189,17 @@ class TwirpContextTest {
         assertThatThrownBy(() -> TwirpContext.ofOutboundHeaders(caseDuplicates))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("duplicate");
+
+        Map<String, List<String>> nullList = new java.util.HashMap<>();
+        nullList.put("X-Foo", null);
+        assertThatThrownBy(() -> TwirpContext.ofOutboundHeaders(nullList))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("must not be null");
+
+        assertThatThrownBy(() -> TwirpContext.ofOutboundHeaders(
+                Map.of("X-Foo", java.util.Arrays.asList("one", null))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("must not be null");
     }
 
     private static SecurityContext fakeSecurity(Principal principal, Set<String> roles) {
