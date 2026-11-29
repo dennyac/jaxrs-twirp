@@ -9,9 +9,7 @@ import com.fasterxml.jackson.databind.cfg.CoercionAction;
 import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.type.LogicalType;
-import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.InvalidProtocolBufferException;
-import com.google.protobuf.UninitializedMessageException;
 import com.google.protobuf.util.JsonFormat;
 import com.dennyac.twirp.codec.MalformedMessageException;
 import com.dennyac.twirp.codec.ProtobufJsonMessageBodyReader;
@@ -29,6 +27,7 @@ import jakarta.ws.rs.core.Response;
 
 import java.net.SocketTimeoutException;
 import java.net.http.HttpTimeoutException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -36,7 +35,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
-import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Client-side companion to {@link TwirpServerFeature}. Provides helpers
@@ -92,17 +91,18 @@ public final class TwirpClients {
     public static void registerProviders(Configurable<?> target) {
         Objects.requireNonNull(target, "target");
         Configuration config = target.getConfiguration();
-        if (config == null || !config.isRegistered(ProtobufMessageBodyReader.class)) {
-            target.register(new ProtobufMessageBodyReader());
-        }
-        if (config == null || !config.isRegistered(ProtobufMessageBodyWriter.class)) {
-            target.register(new ProtobufMessageBodyWriter());
-        }
-        if (config == null || !config.isRegistered(ProtobufJsonMessageBodyReader.class)) {
-            target.register(new ProtobufJsonMessageBodyReader(TwirpJson.defaultParser()));
-        }
-        if (config == null || !config.isRegistered(ProtobufJsonMessageBodyWriter.class)) {
-            target.register(new ProtobufJsonMessageBodyWriter(TwirpJson.defaultPrinter()));
+        registerIfAbsent(target, config, ProtobufMessageBodyReader.class, ProtobufMessageBodyReader::new);
+        registerIfAbsent(target, config, ProtobufMessageBodyWriter.class, ProtobufMessageBodyWriter::new);
+        registerIfAbsent(target, config, ProtobufJsonMessageBodyReader.class, ProtobufJsonMessageBodyReader::new);
+        registerIfAbsent(target, config, ProtobufJsonMessageBodyWriter.class, ProtobufJsonMessageBodyWriter::new);
+    }
+
+    private static <T> void registerIfAbsent(Configurable<?> target,
+                                             Configuration config,
+                                             Class<T> type,
+                                             Supplier<T> factory) {
+        if (config == null || !config.isRegistered(type)) {
+            target.register(factory.get());
         }
     }
 
@@ -198,12 +198,7 @@ public final class TwirpClients {
                 try {
                     return response.readEntity(responseType);
                 } catch (ProcessingException e) {
-                    if (hasCauseMatching(e, TwirpClients::isTimeout)) {
-                        throw new TwirpException(ErrorCode.DEADLINE_EXCEEDED,
-                                "twirp request timed out: " + rootMessage(e), e);
-                    }
-                    throw new TwirpException(ErrorCode.MALFORMED,
-                            "twirp response could not be decoded: " + rootMessage(e), e);
+                    throw mapReadException(e, ErrorCode.MALFORMED, "twirp response could not be decoded: ");
                 }
             }
             throw decodeError(response);
@@ -246,12 +241,7 @@ public final class TwirpClients {
         try {
             body = response.readEntity(String.class);
         } catch (ProcessingException e) {
-            if (hasCauseMatching(e, TwirpClients::isTimeout)) {
-                return new TwirpException(ErrorCode.DEADLINE_EXCEEDED,
-                        "twirp request timed out: " + rootMessage(e), e);
-            }
-            return new TwirpException(ErrorCode.INTERNAL,
-                    "failed to read server error response body: " + rootMessage(e), e);
+            return mapReadException(e, ErrorCode.INTERNAL, "failed to read server error response body: ");
         }
         return decodeErrorBody(status, body);
     }
@@ -280,39 +270,37 @@ public final class TwirpClients {
                     .meta("body", rawBody)
                     .build();
         }
-        String message = error.getMsg() == null ? "" : error.getMsg();
-        TwirpException.Builder builder = TwirpException.builder(code).message(message);
+        TwirpException.Builder builder = TwirpException.builder(code)
+                .message(Objects.requireNonNullElse(error.getMsg(), ""));
         error.getMeta().forEach((key, value) -> builder.meta(key, value == null ? "" : value));
         return builder.build();
     }
 
     private static TwirpException mapProcessingException(ProcessingException e) {
+        boolean isResponseError = e instanceof ResponseProcessingException;
         if (e instanceof ResponseProcessingException rpe) {
             closeQuietly(rpe.getResponse(), e);
-            if (hasCauseMatching(e, TwirpClients::isTimeout)) {
-                return new TwirpException(ErrorCode.DEADLINE_EXCEEDED,
-                        "twirp request timed out: " + rootMessage(e), e);
-            }
-            // Jersey's HttpUrlConnector wraps IOException from MessageBodyWriter.writeTo
-            // (including InvalidProtocolBufferException) in ResponseProcessingException
-            // if the server still returns an HTTP status.
-            if (hasCauseMatching(e, TwirpClients::isProtobufEncodingFailure)) {
-                return new TwirpException(ErrorCode.INTERNAL,
-                        "twirp request could not be encoded: " + rootMessage(e), e);
-            }
-            return new TwirpException(ErrorCode.UNAVAILABLE,
-                    "twirp transport failure: " + rootMessage(e), e);
         }
-        if (hasCauseMatching(e, TwirpClients::isRequestEncodingFailure)) {
-            return new TwirpException(ErrorCode.INTERNAL,
-                    "twirp request could not be encoded: " + rootMessage(e), e);
+        List<Throwable> causes = causalChain(e);
+        String detail = rootMessage(causes);
+        if (causes.stream().anyMatch(TwirpClients::isTimeout)) {
+            return new TwirpException(ErrorCode.DEADLINE_EXCEEDED, "twirp request timed out: " + detail, e);
         }
-        if (hasCauseMatching(e, TwirpClients::isTimeout)) {
-            return new TwirpException(ErrorCode.DEADLINE_EXCEEDED,
-                    "twirp request timed out: " + rootMessage(e), e);
+        if (causes.stream().anyMatch(t -> isRequestEncodingFailure(t, isResponseError))) {
+            return new TwirpException(ErrorCode.INTERNAL, "twirp request could not be encoded: " + detail, e);
         }
-        return new TwirpException(ErrorCode.UNAVAILABLE,
-                "twirp transport failure: " + rootMessage(e), e);
+        return new TwirpException(ErrorCode.UNAVAILABLE, "twirp transport failure: " + detail, e);
+    }
+
+    private static TwirpException mapReadException(ProcessingException e,
+                                                   ErrorCode fallbackCode,
+                                                   String fallbackPrefix) {
+        List<Throwable> causes = causalChain(e);
+        String detail = rootMessage(causes);
+        if (causes.stream().anyMatch(TwirpClients::isTimeout)) {
+            return new TwirpException(ErrorCode.DEADLINE_EXCEEDED, "twirp request timed out: " + detail, e);
+        }
+        return new TwirpException(fallbackCode, fallbackPrefix + detail, e);
     }
 
     private static void closeQuietly(Response response, Throwable primary) {
@@ -326,26 +314,23 @@ public final class TwirpClients {
         }
     }
 
-    private static boolean hasCauseMatching(Throwable root, Predicate<Throwable> predicate) {
+    private static List<Throwable> causalChain(Throwable root) {
+        List<Throwable> chain = new ArrayList<>();
         Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Throwable cur = root; cur != null && visited.add(cur); cur = cur.getCause()) {
-            if (predicate.test(cur)) {
-                return true;
-            }
+            chain.add(cur);
         }
-        return false;
+        return chain;
     }
 
-    private static boolean isRequestEncodingFailure(Throwable t) {
-        return isProtobufEncodingFailure(t)
-                || t instanceof JsonProcessingException
-                || isProviderNotFound(t);
-    }
-
-    private static boolean isProtobufEncodingFailure(Throwable t) {
-        return (t instanceof InvalidProtocolBufferException && !(t instanceof MalformedMessageException))
-                || t instanceof UninitializedMessageException
-                || t instanceof CodedOutputStream.OutOfSpaceException;
+    private static boolean isRequestEncodingFailure(Throwable t, boolean isResponseError) {
+        // Jersey's HttpUrlConnector wraps IOException from MessageBodyWriter.writeTo
+        // (including InvalidProtocolBufferException) in ResponseProcessingException
+        // if the server still returns an HTTP status.
+        if (t instanceof InvalidProtocolBufferException && !(t instanceof MalformedMessageException)) {
+            return true;
+        }
+        return !isResponseError && (t instanceof JsonProcessingException || isProviderNotFound(t));
     }
 
     private static boolean isProviderNotFound(Throwable t) {
@@ -421,11 +406,8 @@ public final class TwirpClients {
         return known == null ? "" : known.getReasonPhrase();
     }
 
-    private static String rootMessage(Throwable t) {
-        Throwable cur = t;
-        while (cur.getCause() != null && cur.getCause() != cur) {
-            cur = cur.getCause();
-        }
-        return cur.getMessage() == null ? cur.getClass().getSimpleName() : cur.getMessage();
+    private static String rootMessage(List<Throwable> causes) {
+        Throwable root = causes.get(causes.size() - 1);
+        return Objects.requireNonNullElse(root.getMessage(), root.getClass().getSimpleName());
     }
 }

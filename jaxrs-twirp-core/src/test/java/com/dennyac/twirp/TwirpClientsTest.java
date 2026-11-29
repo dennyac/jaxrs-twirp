@@ -409,16 +409,9 @@ class TwirpClientsTest {
 
     @Test
     void invokeMaps2xxReadEntityTimeoutToDeadlineExceeded() {
-        ClientResponseFilter timeoutBody = (request, response) -> response.setEntityStream(new InputStream() {
-            @Override
-            public int read() throws IOException {
-                throw new SocketTimeoutException("Read timed out");
-            }
-        });
-
         TwirpException ex = invokeAborted(
                 Response.ok().type(TwirpMediaTypes.APPLICATION_PROTOBUF_TYPE).entity(new byte[]{1}).build(),
-                timeoutBody);
+                timeoutBodyFilter());
 
         assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.DEADLINE_EXCEEDED);
         assertThat(ex.getMessage()).isEqualTo("twirp request timed out: Read timed out");
@@ -427,20 +420,22 @@ class TwirpClientsTest {
 
     @Test
     void invokeMapsErrorBodyReadTimeoutToDeadlineExceeded() {
-        ClientResponseFilter timeoutBody = (request, response) -> response.setEntityStream(new InputStream() {
+        TwirpException ex = invokeAborted(
+                Response.status(503).type(MediaType.TEXT_HTML_TYPE).entity(PROXY_PAGE).build(),
+                timeoutBodyFilter());
+
+        assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.DEADLINE_EXCEEDED);
+        assertThat(ex.getMessage()).isEqualTo("twirp request timed out: Read timed out");
+        assertThat(ex.getCause()).isInstanceOf(ProcessingException.class);
+    }
+
+    private static ClientResponseFilter timeoutBodyFilter() {
+        return (request, response) -> response.setEntityStream(new InputStream() {
             @Override
             public int read() throws IOException {
                 throw new SocketTimeoutException("Read timed out");
             }
         });
-
-        TwirpException ex = invokeAborted(
-                Response.status(503).type(MediaType.TEXT_HTML_TYPE).entity(PROXY_PAGE).build(),
-                timeoutBody);
-
-        assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.DEADLINE_EXCEEDED);
-        assertThat(ex.getMessage()).isEqualTo("twirp request timed out: Read timed out");
-        assertThat(ex.getCause()).isInstanceOf(ProcessingException.class);
     }
 
     @Test
