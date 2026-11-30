@@ -11,7 +11,7 @@
 
     <groupId>com.dennyac.twirp</groupId>
     <artifactId>jaxrs-twirp-parent</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>JAX-RS Twirp Parent</name>
@@ -56,7 +56,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <project.build.outputTimestamp>2026-11-30T01:04:03Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-11-30T03:42:51Z</project.build.outputTimestamp>
         <license.directory>${project.basedir}/..</license.directory>
         <notice.directory>${project.basedir}/..</notice.directory>
         <javadoc.output.directory>${project.build.directory}/reports</javadoc.output.directory>
