@@ -7,10 +7,10 @@ JAX-RS server or client implementation.
 
 ## Dependency
 
-Use Java 17+ and a Jakarta REST 3.1 implementation. Follow the
-[runtime dependency instructions][dependency] to install the unpublished
-`0.1.0-SNAPSHOT` artifacts locally and add the core to your application.
-These are pre-release APIs and may change.
+Use Java 17+ and a Jakarta REST 3.1 implementation. The core is published to
+Maven Central as `com.dennyac.twirp:jaxrs-twirp-core`; see the
+[runtime dependency instructions][dependency]. This is a 0.x release, so APIs
+may change between minor versions.
 
 ## Server registration
 
@@ -59,7 +59,7 @@ The [Twirp v7 protocol][spec] requires errors to use `application/json`
 regardless of the request format:
 
 ```json
-{"code":"invalid_argument","msg":"inches must be positive","meta":{"argument":"inches"}}
+{"code":"invalid_argument","msg":"inches: must be positive","meta":{"argument":"inches"}}
 ```
 
 ## Errors

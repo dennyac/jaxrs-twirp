@@ -40,14 +40,14 @@ include an HTTP server; for a runnable application, use the [Dropwizard example]
 
 ### 1. Add the runtime dependency
 
-These are unpublished pre-release artifacts (`0.1.0-SNAPSHOT`), and APIs may
-change. [Build and install them locally][build] before using these coordinates.
+Releases are published to [Maven Central][central]. This is a 0.x release, so
+APIs may change between minor versions.
 
 ```xml
 <dependency>
     <groupId>com.dennyac.twirp</groupId>
     <artifactId>jaxrs-twirp-core</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 
@@ -177,6 +177,6 @@ This is an independent implementation and is not affiliated with or endorsed by 
 [limitations]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-protoc/README.md#proto-support-and-limitations
 [maven]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-protoc/README.md#maven
 [clients]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-core/README.md#clients
-[build]: https://github.com/dennyac/jaxrs-twirp/blob/main/README.md#building-from-source
+[central]: https://central.sonatype.com/artifact/com.dennyac.twirp/jaxrs-twirp-core
 [license]: https://github.com/dennyac/jaxrs-twirp/blob/main/LICENSE
 [NOTICE]: https://github.com/dennyac/jaxrs-twirp/blob/main/NOTICE

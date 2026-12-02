@@ -12,9 +12,8 @@ Dropwizard dependency.
 
 ## Maven
 
-The artifacts are unpublished pre-releases (`0.1.0-SNAPSHOT`), and APIs may
-change. [Build and install the repository locally][build] before using the
-plugin coordinates below.
+The plugin is published to Maven Central. This is a 0.x release, so APIs may
+change between minor versions.
 
 In your application, add the [core dependency][dependency] and put `.proto`
 files under `src/main/proto`. Merge this configuration into your `pom.xml`'s
@@ -55,7 +54,7 @@ files under `src/main/proto`. Merge this configuration into your `pom.xml`'s
                 <id>twirp_java</id>
                 <groupId>com.dennyac.twirp</groupId>
                 <artifactId>jaxrs-twirp-protoc</artifactId>
-                <version>0.1.0-SNAPSHOT</version>
+                <version>0.1.0</version>
                 <mainClass>com.dennyac.twirp.protoc.Main</mainClass>
               </protocPlugin>
             </protocPlugins>
@@ -87,14 +86,18 @@ For the [quickstart schema][quickstart], the output includes:
 Gradle, Bazel, Make, or shell scripts can invoke the same plugin. Unlike the
 Maven configuration above, this requires `protoc` on your `PATH`.
 
-First, from this repository's root, build the plugin and record the absolute
-path of its `shaded` JAR, which bundles protobuf-java and JavaPoet. The plain
-`jaxrs-twirp-protoc-0.1.0-SNAPSHOT.jar` needs both on the classpath.
+First, download the plugin's `shaded` JAR, which bundles protobuf-java and
+JavaPoet, and record its absolute path. The plain `jaxrs-twirp-protoc-0.1.0.jar`
+needs both on the classpath.
 
 ```bash
-mvn -pl jaxrs-twirp-protoc -am package
-export TWIRP_PLUGIN_JAR="$PWD/jaxrs-twirp-protoc/target/jaxrs-twirp-protoc-0.1.0-SNAPSHOT-shaded.jar"
+curl -fLO https://repo1.maven.org/maven2/com/dennyac/twirp/jaxrs-twirp-protoc/0.1.0/jaxrs-twirp-protoc-0.1.0-shaded.jar
+export TWIRP_PLUGIN_JAR="$PWD/jaxrs-twirp-protoc-0.1.0-shaded.jar"
 ```
+
+To use an unreleased build instead, run `mvn -pl jaxrs-twirp-protoc -am package`
+from this repository's root and use the `-shaded.jar` in
+`jaxrs-twirp-protoc/target`.
 
 In your application's root directory, create `protoc-gen-twirp_java` containing:
 
@@ -146,7 +149,7 @@ For Maven, replace the `<protocPlugin>` element above with a configured one:
   <id>twirp_java</id>
   <groupId>com.dennyac.twirp</groupId>
   <artifactId>jaxrs-twirp-protoc</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <mainClass>com.dennyac.twirp.protoc.Main</mainClass>
   <args>
     <arg>prefix=/rpc</arg>
@@ -211,7 +214,6 @@ fails if they also share a request type.
   missing them as `MALFORMED`.
 
 [core]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-core/README.md
-[build]: https://github.com/dennyac/jaxrs-twirp/blob/main/README.md#building-from-source
 [dependency]: https://github.com/dennyac/jaxrs-twirp/blob/main/README.md#1-add-the-runtime-dependency
 [protobuf-maven-plugin]: https://www.xolstice.org/protobuf-maven-plugin/
 [quickstart]: https://github.com/dennyac/jaxrs-twirp/blob/main/README.md#quickstart
