@@ -97,10 +97,15 @@ The repo stays on a `-SNAPSHOT` version during development. Commit the release
 versions before building: the tag must identify the committed source used to
 produce the published artifacts, not the preceding SNAPSHOT commit.
 
-Run these steps from the repo root in the same shell, substituting the release
-and next-development versions as needed. These commands assume direct pushes
-to `main` are allowed. Stop on any failure; never force-push or move a release
-tag.
+Run these steps from the repo root in the same shell. These commands assume
+direct pushes to `main` are allowed. Stop on any failure; never force-push or
+move a release tag. First set the release and next-development versions, for
+example:
+
+```bash
+release_version=0.2.0
+next_version=0.3.0-SNAPSHOT
+```
 
 ### 1. Start from a clean, current `main`
 
@@ -119,19 +124,24 @@ mvn clean verify
 ### 2. Commit and push the release versions
 
 ```bash
-mvn versions:set -DnewVersion=0.1.0 -DgenerateBackupPoms=false
+mvn versions:set -DnewVersion="$release_version" -DgenerateBackupPoms=false
 git diff -- pom.xml */pom.xml
 ```
 
 Review every POM: the root version and every module's parent version,
-including the example's, must be `0.1.0`. `versions:set` also updates
-`project.build.outputTimestamp` in the root POM, the timestamp written into the
-jars; keep that change. Then commit only those POM changes.
-Keep `release_commit` for the later tag.
+including the example's, must be the release version. `versions:set` also
+updates `project.build.outputTimestamp` in the root POM, the timestamp written
+into the jars; keep that change.
+
+Then update the docs for the release: move the `Unreleased` entries in
+`CHANGELOG.md` under a new version heading, and change the version in the
+README dependency and `protocPlugin` snippets and the raw `protoc` download URL.
+Commit the POM and docs changes together, and keep `release_commit` for the
+later tag.
 
 ```bash
-git add pom.xml */pom.xml &&
-git commit -m "Release 0.1.0" &&
+git add pom.xml */pom.xml CHANGELOG.md README.md */README.md &&
+git commit -m "Release $release_version" &&
 release_commit=$(git rev-parse HEAD) &&
 git push origin main
 ```
@@ -154,15 +164,16 @@ test -z "$(git status --porcelain)"
 
 `autoPublish=false` leaves the deployment awaiting manual publication. At
 <https://central.sonatype.com/publishing/deployments>, wait for validation and
-confirm the deployment contains the parent POM and three libraries at `0.1.0`,
-including `jaxrs-twirp-protoc-0.1.0-shaded.jar`, but not the example. Click
-**Publish** and wait for the deployment to be published before tagging.
+confirm the deployment contains the parent POM and three libraries at the
+release version, including `jaxrs-twirp-protoc-<version>-shaded.jar`, but not
+the example. Click **Publish** and wait for the deployment to be published
+before tagging.
 
 ```bash
 test "$(git rev-parse HEAD)" = "$release_commit" &&
 test -z "$(git status --porcelain)" &&
-git tag -a v0.1.0 -m "jaxrs-twirp 0.1.0" "$release_commit" &&
-git push origin refs/tags/v0.1.0
+git tag -a "v$release_version" -m "jaxrs-twirp $release_version" "$release_commit" &&
+git push origin "refs/tags/v$release_version"
 ```
 
 ### 5. Commit the next development version separately
@@ -171,10 +182,10 @@ Only proceed after publication and the tag push succeed. Review the version
 changes before committing; this commit must not be part of the release tag.
 
 ```bash
-mvn versions:set -DnewVersion=0.2.0-SNAPSHOT -DgenerateBackupPoms=false
+mvn versions:set -DnewVersion="$next_version" -DgenerateBackupPoms=false
 git diff -- pom.xml */pom.xml
 git add pom.xml */pom.xml
-git commit -m "Start 0.2.0-SNAPSHOT"
+git commit -m "Start $next_version"
 git push origin main
 ```
 

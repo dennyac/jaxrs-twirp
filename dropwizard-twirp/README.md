@@ -7,14 +7,14 @@ JAX-RS clients. Both classes are in the `com.dennyac.twirp.dropwizard` package.
 
 ## Add the dependency
 
-These are unpublished pre-release artifacts (`0.1.0-SNAPSHOT`), and APIs may
-change. [Build and install them locally][build] before using this dependency:
+The adapter is published to Maven Central. This is a 0.x release, so APIs may
+change between minor versions:
 
 ```xml
 <dependency>
     <groupId>com.dennyac.twirp</groupId>
     <artifactId>dropwizard-twirp</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 
@@ -183,7 +183,6 @@ bearer-token requests.
 
 [dropwizard]: https://www.dropwizard.io/
 [overview]: https://github.com/dennyac/jaxrs-twirp/blob/main/README.md
-[build]: https://github.com/dennyac/jaxrs-twirp/blob/main/README.md#building-from-source
 [quickstart]: https://github.com/dennyac/jaxrs-twirp/blob/main/README.md#quickstart
 [example]: https://github.com/dennyac/jaxrs-twirp/blob/main/dropwizard-twirp-example/README.md
 [server]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-core/README.md#server-registration

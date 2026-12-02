@@ -32,7 +32,7 @@ With JDK 17+ and Maven 3.9+, run from the repository root:
 
 ```bash
 mvn -pl dropwizard-twirp-example -am install
-java -jar dropwizard-twirp-example/target/dropwizard-twirp-example-0.1.0-SNAPSHOT.jar \
+java -jar dropwizard-twirp-example/target/dropwizard-twirp-example-*-SNAPSHOT.jar \
   server dropwizard-twirp-example/src/main/resources/example.yml
 ```
 
