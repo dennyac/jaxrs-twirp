@@ -27,7 +27,8 @@ implementation. See the [wire-format details][wire-format].
   HTTP version, and can be called with `curl` and JSON. Choose gRPC if you need
   streaming.
 - **Instead of [Flit][]:** jaxrs-twirp generates clients as well as servers and
-  has a Dropwizard adapter. Choose Flit for Spring or Undertow servers.
+  has a Dropwizard adapter. Flit generates servers only, for JAX-RS, Jakarta EE,
+  Spring and Undertow.
 
 ## Modules
 
