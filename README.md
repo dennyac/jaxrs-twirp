@@ -1,5 +1,8 @@
 # jaxrs-twirp
 
+[![CI](https://github.com/dennyac/jaxrs-twirp/actions/workflows/ci.yml/badge.svg)](https://github.com/dennyac/jaxrs-twirp/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/com.dennyac.twirp/jaxrs-twirp-core)][central]
+
 Client and server code generation for [Twirp][] RPC on Jakarta REST (JAX-RS).
 Define a service in a `.proto` file to generate a Java service interface,
 a JAX-RS resource, and a client. Implement the interface and register the
@@ -15,6 +18,16 @@ Twirp is a request/response RPC protocol from Twitch. Each call is an HTTP
 status code. HTTP/2 is not required: Twirp supports any HTTP version.
 Streaming is excluded by the Twirp protocol, not a missing feature of this
 implementation. See the [wire-format details][wire-format].
+
+## When to use it
+
+- **Instead of plain REST:** the `.proto` file defines the API, and the server
+  interface and Java client are generated from it.
+- **Instead of gRPC:** RPCs run inside your existing JAX-RS application, over any
+  HTTP version, and can be called with `curl` and JSON. Choose gRPC if you need
+  streaming.
+- **Instead of [Flit][]:** jaxrs-twirp generates clients as well as servers and
+  has a Dropwizard adapter. Choose Flit for Spring or Undertow servers.
 
 ## Modules
 
@@ -168,6 +181,7 @@ Licensed under the [Apache License 2.0][license]; see [NOTICE][] for attribution
 This is an independent implementation and is not affiliated with or endorsed by Twitch.
 
 [Twirp]: https://github.com/twitchtv/twirp
+[Flit]: https://github.com/github/flit
 [core]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-core/README.md
 [generator]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-protoc/README.md
 [dropwizard]: https://github.com/dennyac/jaxrs-twirp/blob/main/dropwizard-twirp/README.md
