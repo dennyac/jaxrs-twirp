@@ -122,12 +122,19 @@ The caller retains responsibility for that client's lifecycle. Alternatively,
 create a Dropwizard-managed client from the `Environment` passed to `run`:
 
 ```java
+JerseyClientConfiguration configuration = new JerseyClientConfiguration();
+configuration.setGzipEnabledForRequests(false);
+
 Haberdasher remote = TwirpClientBuilder.forService(HaberdasherClient::new)
-        .using(environment, new JerseyClientConfiguration())
+        .using(environment, configuration)
         .baseUri("https://hats.example.com")
         .clientName("haberdasher")
         .build();
 ```
+
+Dropwizard gzips request bodies by default, which servers that don't decompress
+them, including Twirp's Go server, reject as `malformed`. Set
+`gzipEnabledForRequests: false` when loading the configuration from YAML, too.
 
 The default format is protobuf; `json()` selects JSON. `baseUri` is the
 application's base URL without the Twirp service path. Give each explicitly

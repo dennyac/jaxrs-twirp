@@ -123,6 +123,10 @@ public final class TwirpClientBuilder<T> {
      * a {@code JerseyClientConfiguration}. The created client is registered with
      * Dropwizard for metrics and lifecycle management.
      *
+     * <p>Dropwizard gzips request bodies by default. Call
+     * {@code configuration.setGzipEnabledForRequests(false)} for servers that
+     * don't decompress them, such as Twirp's Go server.
+     *
      * <p>Requires {@code io.dropwizard:dropwizard-client} on the classpath.
      */
     public TwirpClientBuilder<T> using(Environment environment, JerseyClientConfiguration configuration) {

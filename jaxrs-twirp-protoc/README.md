@@ -137,7 +137,7 @@ These are all the Twirp-specific options:
 | `prefix` | `/twirp` | URL prefix for resources and clients. A leading slash is added when needed; trailing slashes are removed except for `/`. An empty value selects no prefix. |
 | `client` | `true` | Emit `<Service>Client`; set `false` for interface and resource output only. |
 | `server` | `true` | Emit `<Service>Resource`; set `false` for interface and client output only. |
-| `clientBuilder` | `false` | Add `<Service>Client.builder(Environment, JerseyClientConfiguration)`. Requires `dropwizard-twirp` and `dropwizard-client`; has no effect when `client=false`. |
+| `clientBuilder` | `false` | Add `<Service>Client.builder(Environment, JerseyClientConfiguration)`. Requires `dropwizard-twirp` and `dropwizard-client`; has no effect when `client=false`. To call Go servers, [disable request gzip][request-gzip]. |
 | `context` | `false` | Add a trailing `TwirpContext` to service and client methods; the resource supplies it from JAX-RS request data. |
 
 Pass options to raw protoc as
@@ -223,3 +223,4 @@ fails if they also share a request type.
 [any-json]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-core/README.md#any-over-json
 [json]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-core/README.md#json-configuration
 [runtime-limitations]: https://github.com/dennyac/jaxrs-twirp/blob/main/jaxrs-twirp-core/README.md#runtime-limitations
+[request-gzip]: https://github.com/dennyac/jaxrs-twirp/blob/main/dropwizard-twirp/README.md#twirpclientbuilder

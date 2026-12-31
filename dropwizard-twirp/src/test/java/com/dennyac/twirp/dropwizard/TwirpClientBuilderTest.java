@@ -365,6 +365,40 @@ class TwirpClientBuilderTest {
         }
     }
 
+    // The JDK server, like Go's, does not decompress request bodies.
+    @Test
+    void managedClientWithRequestGzipDisabledSendsPlainBody() throws Exception {
+        Environment environment = new Environment("twirp-client-builder-gzip-test");
+        AtomicReference<String> receivedBody = new AtomicReference<>();
+        try (TestHttpServer server = new TestHttpServer(body -> {
+            receivedBody.set(body);
+            return "{\"file_name\":\"hat.proto\"}";
+        })) {
+            JerseyClientConfiguration configuration = new JerseyClientConfiguration();
+            configuration.setGzipEnabledForRequests(false);
+            WebTarget target = TwirpClientBuilder.forService((root, ct) -> {
+                        TwirpClients.registerProviders(root);
+                        return root.path("/twirp/test.Echo/Echo");
+                    })
+                    .using(environment, configuration)
+                    .baseUri(server.baseUri())
+                    .json()
+                    .build();
+
+            SourceContext response = TwirpClients.invoke(
+                    target.request(TwirpMediaTypes.APPLICATION_JSON)
+                            .accept(TwirpMediaTypes.APPLICATION_JSON),
+                    Entity.entity(SourceContext.newBuilder().setFileName("hat.proto").build(),
+                            TwirpMediaTypes.APPLICATION_JSON),
+                    SourceContext.class);
+
+            assertThat(receivedBody.get()).isEqualTo("{\"file_name\":\"hat.proto\"}");
+            assertThat(response.getFileName()).isEqualTo("hat.proto");
+        } finally {
+            stopManagedObjects(environment);
+        }
+    }
+
     private static void stopManagedObjects(Environment environment) throws Exception {
         for (LifeCycle managed : environment.lifecycle().getManagedObjects()) {
             // Jetty's AbstractLifeCycle.stop() is a no-op if start() was never called.
