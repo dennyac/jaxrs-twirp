@@ -54,7 +54,7 @@ files under `src/main/proto`. Merge this configuration into your `pom.xml`'s
                 <id>twirp_java</id>
                 <groupId>com.dennyac.twirp</groupId>
                 <artifactId>jaxrs-twirp-protoc</artifactId>
-                <version>0.1.0</version>
+                <version>0.1.1</version>
                 <mainClass>com.dennyac.twirp.protoc.Main</mainClass>
               </protocPlugin>
             </protocPlugins>
@@ -87,12 +87,12 @@ Gradle, Bazel, Make, or shell scripts can invoke the same plugin. Unlike the
 Maven configuration above, this requires `protoc` on your `PATH`.
 
 First, download the plugin's `shaded` JAR, which bundles protobuf-java and
-JavaPoet, and record its absolute path. The plain `jaxrs-twirp-protoc-0.1.0.jar`
+JavaPoet, and record its absolute path. The plain `jaxrs-twirp-protoc-0.1.1.jar`
 needs both on the classpath.
 
 ```bash
-curl -fLO https://repo1.maven.org/maven2/com/dennyac/twirp/jaxrs-twirp-protoc/0.1.0/jaxrs-twirp-protoc-0.1.0-shaded.jar
-export TWIRP_PLUGIN_JAR="$PWD/jaxrs-twirp-protoc-0.1.0-shaded.jar"
+curl -fLO https://repo1.maven.org/maven2/com/dennyac/twirp/jaxrs-twirp-protoc/0.1.1/jaxrs-twirp-protoc-0.1.1-shaded.jar
+export TWIRP_PLUGIN_JAR="$PWD/jaxrs-twirp-protoc-0.1.1-shaded.jar"
 ```
 
 To use an unreleased build instead, run `mvn -pl jaxrs-twirp-protoc -am package`
@@ -149,7 +149,7 @@ For Maven, replace the `<protocPlugin>` element above with a configured one:
   <id>twirp_java</id>
   <groupId>com.dennyac.twirp</groupId>
   <artifactId>jaxrs-twirp-protoc</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <mainClass>com.dennyac.twirp.protoc.Main</mainClass>
   <args>
     <arg>prefix=/rpc</arg>

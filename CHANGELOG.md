@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
 ### Changed
 
 - Upgrade Dropwizard from 5.0.2 to 5.0.3, which clears known advisories in its
@@ -29,5 +31,6 @@ First release, published to Maven Central under `com.dennyac.twirp`.
   `shaded` JAR for raw `protoc` use.
 - `dropwizard-twirp`: Dropwizard 5 bundle and managed client builder.
 
-[Unreleased]: https://github.com/dennyac/jaxrs-twirp/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/dennyac/jaxrs-twirp/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/dennyac/jaxrs-twirp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/dennyac/jaxrs-twirp/tree/v0.1.0

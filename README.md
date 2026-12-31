@@ -61,7 +61,7 @@ APIs may change between minor versions.
 <dependency>
     <groupId>com.dennyac.twirp</groupId>
     <artifactId>jaxrs-twirp-core</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
 </dependency>
 ```
 
