@@ -5,6 +5,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `dropwizard-twirp`: the managed client docs now disable request gzip, which
+  Twirp's Go server rejects.
+
 ## [0.1.0] - 2026-11-29
 
 First release, published to Maven Central under `com.dennyac.twirp`.
