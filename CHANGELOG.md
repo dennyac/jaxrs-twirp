@@ -5,6 +5,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade Dropwizard from 5.0.2 to 5.0.3, which clears known advisories in its
+  dependencies.
+
 ### Fixed
 
 - `dropwizard-twirp`: the managed client docs now disable request gzip, which

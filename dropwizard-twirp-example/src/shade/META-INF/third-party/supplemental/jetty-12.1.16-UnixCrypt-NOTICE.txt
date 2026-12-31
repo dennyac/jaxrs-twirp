@@ -1,4 +1,4 @@
-Source archive: https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-util/12.1.9/jetty-util-12.1.9-sources.jar
+Source archive: https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-util/12.1.16/jetty-util-12.1.16-sources.jar
 Members:
   org/eclipse/jetty/util/security/UnixCrypt.java
 

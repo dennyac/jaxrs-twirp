@@ -20,11 +20,11 @@ SHA256SUMS records the packaged supplemental files and ../../THIRD-PARTY.txt.
 Verbatim upstream legal files
 ----------------------------
 
-File: dropwizard-5.0.2-NOTICE
-Source: https://raw.githubusercontent.com/dropwizard/dropwizard/v5.0.2/NOTICE
+File: dropwizard-5.0.3-NOTICE
+Source: https://raw.githubusercontent.com/dropwizard/dropwizard/v5.0.3/NOTICE
 
-File: hibernate-validator-8.0.3.Final-COPYRIGHT.txt
-Source: https://raw.githubusercontent.com/hibernate/hibernate-validator/8.0.3.Final/copyright.txt
+File: hibernate-validator-8.0.5.Final-COPYRIGHT.txt
+Source: https://raw.githubusercontent.com/hibernate/hibernate-validator/8.0.5.Final/copyright.txt
 
 File: jakarta.validation-api-3.0.2-NOTICE.md
 Source: https://raw.githubusercontent.com/jakartaee/validation/3.0.2/NOTICE.md
@@ -35,12 +35,12 @@ Source: https://raw.githubusercontent.com/jakartaee/validation/3.0.2/copyright.t
 File: profiler-1.1.1-LICENSE
 Source: https://raw.githubusercontent.com/phax/profiler/profiler-1.1.1/LICENSE
 
-File: logback-1.5.33-LICENSE.txt
-Source: https://raw.githubusercontent.com/qos-ch/logback/v_1.5.33/logback-core/LICENSE.txt
-Also identical: https://raw.githubusercontent.com/qos-ch/logback/v_1.5.33/logback-classic/LICENSE.txt
+File: logback-1.6.8-LICENSE.txt
+Source: https://raw.githubusercontent.com/qos-ch/logback/v_1.6.8/logback-core/LICENSE.txt
+Also identical: https://raw.githubusercontent.com/qos-ch/logback/v_1.6.8/logback-classic/LICENSE.txt
 
-File: logback-access-2.0.12-LICENSE.txt
-Source: https://raw.githubusercontent.com/qos-ch/logback-access/v_2.0.12/LICENSE.txt
+File: logback-access-2.0.16-LICENSE.txt
+Source: https://raw.githubusercontent.com/qos-ch/logback-access/v_2.0.16/LICENSE.txt
 
 File: EPL-2.0.txt
 Source: https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.txt
@@ -66,11 +66,11 @@ Source: https://raw.githubusercontent.com/eclipse-ee4j/glassfish-hk2-extra/1.0.3
 File: argparse4j-0.9.0-LICENSE.txt
 Source: https://raw.githubusercontent.com/argparse4j/argparse4j/argparse4j-0.9.0/LICENSE.txt
 
-File: javassist-3.31.0-GA-License.html
-Source: https://raw.githubusercontent.com/jboss-javassist/javassist/rel_3_31_0_ga/License.html
+File: javassist-3.33.0-GA-License.html
+Source: https://raw.githubusercontent.com/jboss-javassist/javassist/rel_3_33_0_ga/License.html
 
-File: jetty-12.1.9-NOTICE.txt
-Source: https://raw.githubusercontent.com/jetty/jetty.project/jetty-12.1.9/NOTICE.txt
+File: jetty-12.1.16-NOTICE.txt
+Source: https://raw.githubusercontent.com/jetty/jetty.project/jetty-12.1.16/NOTICE.txt
 
 File: jna-5.14.0-libffi-LICENSE
 Source: https://raw.githubusercontent.com/java-native-access/jna/5.14.0/native/libffi/LICENSE
@@ -84,29 +84,29 @@ Source: https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/6d
 Excerpts and source-header compilations
 --------------------------------------
 
-metrics-4.2.39-COPYRIGHT.txt is the copyright and license notice following
+metrics-4.2.40-COPYRIGHT.txt is the copyright and license notice following
 the Apache-2.0 appendix in:
-https://raw.githubusercontent.com/dropwizard/metrics/v4.2.39/LICENSE
+https://raw.githubusercontent.com/dropwizard/metrics/v4.2.40/LICENSE
 
-logback-throttling-appender-1.5.3-COPYRIGHT.txt is the copyright and license
+logback-throttling-appender-1.6.0-COPYRIGHT.txt is the copyright and license
 notice following the Apache-2.0 appendix in:
-https://raw.githubusercontent.com/dropwizard/logback-throttling-appender/logback-throttling-appender-1.5.3/LICENSE
+https://raw.githubusercontent.com/dropwizard/logback-throttling-appender/logback-throttling-appender-1.6.0/LICENSE
 
 apache-source-NOTICES.txt contains unique legal comments preceding Java
 package declarations from the resolved source archives of:
-  org.hibernate.validator:hibernate-validator:8.0.3.Final
+  org.hibernate.validator:hibernate-validator:8.0.5.Final
   org.yaml:snakeyaml:2.5
   com.google.errorprone:error_prone_annotations:2.42.0
-  org.jspecify:jspecify:1.0.0
+  org.jspecify:jspecify:1.0.1
   jakarta.validation:jakarta.validation-api:3.0.2
   org.jboss.logging:jboss-logging:3.6.3.Final
   com.google.code.gson:gson:2.8.9
   com.google.j2objc:j2objc-annotations:2.8
-  org.slf4j:jcl-over-slf4j:2.0.18
-  org.slf4j:log4j-over-slf4j:2.0.18
+  org.slf4j:jcl-over-slf4j:2.0.20
+  org.slf4j:log4j-over-slf4j:2.0.20
 It also retains the Apache-licensed comments from the Servlet 6.0.0 sources,
-Javassist 3.31.0-GA's alternate-license/copyright comments, and the Apache
-comments on Jersey 3.1.11's Guava, monitoring, and Hibernate-derived code.
+Javassist 3.33.0-GA's alternate-license/copyright comments, and the Apache
+comments on Jersey 3.1.12's Guava, monitoring, and Hibernate-derived code.
 Each excerpt names its source-archive URL and member.
 
 argparse4j-0.9.0-NOTICES.txt contains the eight distinct leading license
@@ -118,22 +118,22 @@ https://github.com/argparse4j/argparse4j/commit/2d2385e1e8a115bdb56249f1b2cbd53e
 https://github.com/argparse4j/argparse4j/commit/1879e7a802284274ac776f39c3de36ce389a2ae2
 Source: https://repo.maven.apache.org/maven2/net/sourceforge/argparse4j/argparse4j/0.9.0/argparse4j-0.9.0-sources.jar
 
-jetty-12.1.9-UnixCrypt-NOTICE.txt contains the leading comments of
+jetty-12.1.16-UnixCrypt-NOTICE.txt contains the leading comments of
 org/eclipse/jetty/util/security/UnixCrypt.java, including its permission
 notice and the attributed April 2001 modifications.
-Source: https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-util/12.1.9/jetty-util-12.1.9-sources.jar
+Source: https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-util/12.1.16/jetty-util-12.1.16-sources.jar
 
-jersey-server-3.1.11-ASM-LICENSE.txt contains the leading comment from
+jersey-server-3.1.12-ASM-LICENSE.txt contains the leading comment from
 jersey/repackaged/org/objectweb/asm/AnnotationVisitor.java. The same
 BSD-3-Clause comment is present in all 32 bundled ASM Java source files;
-the preserved Jersey Server NOTICE.markdown identifies ASM 9.8.
-Source: https://repo.maven.apache.org/maven2/org/glassfish/jersey/core/jersey-server/3.1.11/jersey-server-3.1.11-sources.jar
+the preserved Jersey Server NOTICE.markdown identifies ASM 9.9.
+Source: https://repo.maven.apache.org/maven2/org/glassfish/jersey/core/jersey-server/3.1.12/jersey-server-3.1.12-sources.jar
 
-jersey-common-3.1.11-JSR166-NOTICE.txt contains the leading comment from
+jersey-common-3.1.12-JSR166-NOTICE.txt contains the leading comment from
 org/glassfish/jersey/internal/jsr166/Flow.java. The companion CC0 text is
 the Creative Commons 1.0 legal code at the pinned upstream commit above.
 Other JSR-166-derived classes with Eclipse headers retain those licenses.
-Source: https://repo.maven.apache.org/maven2/org/glassfish/jersey/core/jersey-common/3.1.11/jersey-common-3.1.11-sources.jar
+Source: https://repo.maven.apache.org/maven2/org/glassfish/jersey/core/jersey-common/3.1.12/jersey-common-3.1.12-sources.jar
 
 jsr305-3.0.2-NOTICES.txt retains the common leading CC-BY-2.5 comment from
 javax/annotation/concurrent/GuardedBy.java, Immutable.java,
@@ -171,28 +171,28 @@ Apache license evidence where no additional project NOTICE is supplied
 ---------------------------------------------------------------------
 
 Dropwizard's project license and Metrics/appender license appendices:
-https://raw.githubusercontent.com/dropwizard/dropwizard/v5.0.2/LICENSE
-https://raw.githubusercontent.com/dropwizard/metrics/v4.2.39/LICENSE
-https://raw.githubusercontent.com/dropwizard/logback-throttling-appender/logback-throttling-appender-1.5.3/LICENSE
+https://raw.githubusercontent.com/dropwizard/dropwizard/v5.0.3/LICENSE
+https://raw.githubusercontent.com/dropwizard/metrics/v4.2.40/LICENSE
+https://raw.githubusercontent.com/dropwizard/logback-throttling-appender/logback-throttling-appender-1.6.0/LICENSE
 
 The following version-specific upstream files corroborate the Apache
 source comments or supply the license for sources without file headers:
-https://raw.githubusercontent.com/hibernate/hibernate-validator/8.0.3.Final/license.txt
+https://raw.githubusercontent.com/hibernate/hibernate-validator/8.0.5.Final/license.txt
 https://api.bitbucket.org/2.0/repositories/snakeyaml/snakeyaml/src/snakeyaml-2.5/LICENSE.txt
 https://raw.githubusercontent.com/google/error-prone/v2.42.0/COPYING
-https://raw.githubusercontent.com/jspecify/jspecify/v1.0.0/LICENSE
+https://raw.githubusercontent.com/jspecify/jspecify/v1.0.1/LICENSE
 https://raw.githubusercontent.com/jakartaee/validation/3.0.2/license.txt
 https://raw.githubusercontent.com/jboss-logging/jboss-logging/v3.6.3.Final/LICENSE.txt
 https://raw.githubusercontent.com/google/gson/gson-parent-2.8.9/LICENSE
 https://raw.githubusercontent.com/google/j2objc/2.8/LICENSE
-https://raw.githubusercontent.com/FasterXML/jackson-modules-base/jackson-modules-base-2.21.4/LICENSE
-https://raw.githubusercontent.com/qos-ch/slf4j/v_2.0.18/jcl-over-slf4j/LICENSE.txt
-https://raw.githubusercontent.com/qos-ch/slf4j/v_2.0.18/log4j-over-slf4j/LICENSE.txt
+https://raw.githubusercontent.com/FasterXML/jackson-modules-base/jackson-modules-base-2.23.0/LICENSE
+https://raw.githubusercontent.com/qos-ch/slf4j/v_2.0.20/jcl-over-slf4j/LICENSE.txt
+https://raw.githubusercontent.com/qos-ch/slf4j/v_2.0.20/log4j-over-slf4j/LICENSE.txt
 
-The two SLF4J bridge module licenses and their resolved source headers
-specify Apache-2.0 even though their binary jars contain the generic
-SLF4J MIT LICENSE.txt. Both the original binary metadata and the source
-notices are preserved; the complete Apache text is in META-INF/LICENSE.
+The two SLF4J bridge module licenses, their resolved source headers, and
+the LICENSE.txt in their binary jars all specify Apache-2.0. Both the
+original binary metadata and the source notices are preserved; the complete
+Apache text is in META-INF/LICENSE.
 
 The two supplied Protobuf 4.32.1 license files, outside this supplemental
 directory, come from the Java runtime's corresponding upstream release:
@@ -215,11 +215,11 @@ EPL source distributions
 These version-specific upstream archives provide the source and build files.
 The matching published -sources.jar archives are in RUNTIME-SOURCES.tsv.
 
-Logback Core and Classic 1.5.33:
-https://github.com/qos-ch/logback/archive/refs/tags/v_1.5.33.tar.gz
+Logback Core and Classic 1.6.8:
+https://github.com/qos-ch/logback/archive/refs/tags/v_1.6.8.tar.gz
 
-Logback Access Common and Jetty12 2.0.12:
-https://github.com/qos-ch/logback-access/archive/refs/tags/v_2.0.12.tar.gz
+Logback Access Common 2.0.16:
+https://github.com/qos-ch/logback-access/archive/refs/tags/v_2.0.16.tar.gz
 
 Expressly 5.0.0:
 https://github.com/eclipse-ee4j/expressly/archive/refs/tags/5.0.0-RELEASE.tar.gz
@@ -233,8 +233,8 @@ https://github.com/eclipse-ee4j/glassfish-hk2-extra/archive/refs/tags/1.0.3-RELE
 HK2 API, Locator, Utils, and AOP Alliance repackaging 3.0.6:
 https://github.com/eclipse-ee4j/glassfish-hk2/archive/refs/tags/3.0.6-RELEASE.tar.gz
 
-Jersey 3.1.11:
-https://github.com/eclipse-ee4j/jersey/archive/refs/tags/3.1.11.tar.gz
+Jersey 3.1.12:
+https://github.com/eclipse-ee4j/jersey/archive/refs/tags/3.1.12.tar.gz
 
 Jakarta REST API 3.1.0:
 https://github.com/jakartaee/rest/archive/refs/tags/3.1.0.tar.gz
