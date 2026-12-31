@@ -162,7 +162,7 @@ Add it explicitly when using that overload:
 <dependency>
     <groupId>io.dropwizard</groupId>
     <artifactId>dropwizard-client</artifactId>
-    <version>5.0.2</version>
+    <version>5.0.3</version>
 </dependency>
 ```
 
