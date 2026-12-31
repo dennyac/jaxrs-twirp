@@ -5,6 +5,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade Dropwizard from 5.0.2 to 5.0.3, which clears known advisories in its
+  dependencies.
+
 ## [0.1.0] - 2026-11-29
 
 First release, published to Maven Central under `com.dennyac.twirp`.
