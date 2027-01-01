@@ -226,8 +226,8 @@ org.jboss.logging:jboss-logging:3.6.3.Final
 jakarta.el:jakarta.el-api:5.0.1
 org.slf4j:slf4j-api:2.0.20
 org.hibernate.validator:hibernate-validator:8.0.5.Final
-com.dennyac.twirp:dropwizard-twirp:0.1.1
-com.dennyac.twirp:jaxrs-twirp-core:0.1.1
+com.dennyac.twirp:dropwizard-twirp:0.2.0-SNAPSHOT
+com.dennyac.twirp:jaxrs-twirp-core:0.2.0-SNAPSHOT
 com.google.protobuf:protobuf-java-util:4.32.1
 com.google.code.findbugs:jsr305:3.0.2
 com.google.code.gson:gson:2.8.9
