@@ -14,7 +14,7 @@ change between minor versions:
 <dependency>
     <groupId>com.dennyac.twirp</groupId>
     <artifactId>dropwizard-twirp</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
 </dependency>
 ```
 
