@@ -3,6 +3,12 @@
 [![CI](https://github.com/dennyac/jaxrs-twirp/actions/workflows/ci.yml/badge.svg)](https://github.com/dennyac/jaxrs-twirp/actions/workflows/ci.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/com.dennyac.twirp/jaxrs-twirp-core)][central]
 
+> [!NOTE]
+> **This is an experimental personal project, built largely with AI.** Please try
+> it out! You may run into bugs or rough edges. If you do,
+> [open an issue](https://github.com/dennyac/jaxrs-twirp/issues); reports and
+> feedback are very welcome.
+
 Client and server code generation for [Twirp][] RPC on Jakarta REST (JAX-RS).
 Define a service in a `.proto` file to generate a Java service interface,
 a JAX-RS resource, and a client. Implement the interface and register the
